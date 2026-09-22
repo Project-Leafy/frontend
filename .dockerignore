@@ -1,0 +1,9 @@
+# 빌드 컨텍스트에서 제외한다. 특히 .git 이 이미지 웹 루트에 들어가면
+# /.git/config 등으로 저장소 소스와 커밋 이력 전체가 새어 나간다.
+.git
+.github
+.vscode
+.gitignore
+**/.DS_Store
+README.md
+nginx-dev.conf
