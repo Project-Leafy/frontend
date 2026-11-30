@@ -21,9 +21,15 @@ COPY auth   /usr/share/nginx/html/auth
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 COPY proxy_headers.inc /etc/nginx/conf.d/proxy_headers.inc
 
-# 4. 신뢰 프록시(set_real_ip_from) 목록을 기동 시 환경변수로 만든다.
+# 4. Remediation 관리 include. 마운트가 없으면 이미지의 기본 파일(표식 한 줄)을 쓴다.
+#    compose 가 이 디렉터리에 빈 호스트 디렉터리를 마운트하면 기동 스크립트가 기본 파일을 만든다.
+RUN mkdir -p /etc/nginx/remediation \
+    && printf '# Leafy remediation managed v1\n' > /etc/nginx/remediation/managed.conf
+COPY docker/45-leafy-remediation-include.sh /docker-entrypoint.d/45-leafy-remediation-include.sh
+
+# 5. 신뢰 프록시(set_real_ip_from) 목록을 기동 시 환경변수로 만든다.
 COPY docker/40-leafy-real-ip.sh /docker-entrypoint.d/40-leafy-real-ip.sh
-RUN chmod +x /docker-entrypoint.d/40-leafy-real-ip.sh \
+RUN chmod +x /docker-entrypoint.d/40-leafy-real-ip.sh /docker-entrypoint.d/45-leafy-remediation-include.sh \
     && touch /etc/nginx/conf.d/real_ip.inc
 
 # 80번 포트 오픈
