@@ -1,168 +1,109 @@
-# frontend
-# 🌿 Leafy - Frontend (HTML/CSS/JS)
+<div align="center">
 
-> 반려식물 성장 관리 및 AI 진단/추천 서비스 'Leafy'의 프론트엔드 레포지토리입니다. (Vanilla JS)
+<img src="https://raw.githubusercontent.com/Project-Leafy/.github/main/assets/logo.svg" alt="Leafy 로고" width="96">
 
-## 1. 📜 프로젝트 개요
+# Leafy Frontend
 
-'Leafy'는 식물 입문자들이 겪는 식별의 어려움과 관리의 막막함을 IT 기술로 해결하는 모바일 앱입니다. 사용자는 사진 한 장으로 식물을 식별하고, AI 진단을 받으며, 개인화된 성장 일지를 작성하고, 스마트한 관리 알림을 받을 수 있습니다.
+</div>
+
+> **사진 한 장으로 식물을 알아보고, AI로 진단하고, 때맞춰 챙겨 주는 반려식물 케어 서비스 _Leafy_ 의 모바일 웹 화면**입니다.
+
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
+![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
+![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?logo=javascript&logoColor=black)
+![Nginx](https://img.shields.io/badge/Nginx-009639?logo=nginx&logoColor=white)
+![Kakao Maps](https://img.shields.io/badge/Kakao_Maps-FFCD00?logo=kakao&logoColor=black)
+
+| 저장소 | 역할 |
+| :-- | :-- |
+| **frontend** (여기) | 모바일 웹 화면 (프레임워크 없이 HTML/CSS/JS) |
+| [api-server](https://github.com/Project-Leafy/api-server) | Spring Boot 백엔드 (AI 식별·진단, 알림, 추천) |
 
 ---
 
-## 2. 💻 기술 스택 (Tech Stack)
+## 📱 화면 구성
 
-| 구분 | 기술 | 비고 |
-| :--- | :--- | :--- |
-| **Language** | HTML5, CSS3, JavaScript (ES6+) | |
-| **Data Fetching**| Native `fetch()` API | |
-| **Styling** | Plain CSS3 | |
+```mermaid
+flowchart LR
+    L["🔐 카카오 로그인<br/>index.html"] --> H["🏠 홈<br/>main"]
+    H --> R["📷 식물 등록<br/>register 1→2→3"]
+    H --> D["🩺 AI 진단<br/>diagnosis"]
+    H --> C["📅 관리 캘린더<br/>calendar"]
+    H --> RC["🌱 맞춤 추천<br/>recommend"]
+    H --> DI["📖 식물 백과<br/>dictionary"]
+    H --> MP["🪴 내 식물 상세<br/>myplant"]
+    MP --> J["📔 성장 일지<br/>myplant_journal"]
+```
+
+| 화면 | 폴더 | 하는 일 |
+| :-- | :-- | :-- |
+| 로그인 | `index.html`, `callback.html` | 카카오 로그인 후 JWT 저장 |
+| 홈 | `app/main` | 내 식물 목록과 각 기능 진입점 |
+| 식물 등록 | `app/register` | 사진 촬영 → AI 식별 결과 확인 → 별명·관리 알림 설정 (3단계) |
+| AI 진단 | `app/diagnosis` | 잎 사진으로 병해충 진단, 병명·확률·처방 표시 |
+| 내 식물 | `app/myplant` | 식물 상세(관리 팁·적정 환경), 상태 변경, 진단 이력 |
+| 성장 일지 | `app/myplant/myplant_journal` | 사진 일지 작성·조회·수정 |
+| 관리 캘린더 | `app/calendar` | 물주기·분갈이·비료 일정 등록 |
+| 다가오는 알람 | `app/alarm` | 예정된 관리 일정 모아 보기 |
+| 맞춤 추천 | `app/recommend` | 설문 응답 → 나에게 맞는 식물 TOP 10 |
+| 식물 백과 | `app/dictionary`, `app/plant_detail` | 식물 정보 검색과 상세 보기 |
+| 주변 식물가게 | `app/nearby` | 현재 위치 근처 꽃집·화원을 카카오 지도로 표시 |
+| 프로필 | `app/profile` | 가입일, 내 식물 수, 식물 건강 리포트 |
 
 ---
 
-## 3. 🚀 시작하기 (Getting Started)
+## 🏗️ 동작 방식
 
-### 1. 레포지토리 클론
-```bash
-git clone [YOUR_REPO_URL]
-cd frontend-repo
+```mermaid
+flowchart LR
+    B["📱 브라우저"] --> N["Nginx (Docker)"]
+    N -->|"/, /app/**"| F["정적 HTML·CSS·JS<br/>(이 저장소)"]
+    N -->|"/api/**, /login/**, /oauth2/**"| S["api-server<br/>Spring Boot"]
 ```
 
-팀원 최소 1명 이상의 **Approve(승인)**를 받아야만 develop 브랜치로 병합(Merge)할 수 있습니다.
+- 화면마다 `*.html` + `*.css` + `*.js`가 한 폴더에 있고, API 호출은 `assets/js/core_api.js`(공통 fetch·토큰 처리)를 거칩니다.
+- 백엔드 주소는 [`assets/js/config.js`](assets/js/config.js)의 `BACKEND_URL` 한 곳에서 바꿉니다.
+- 배포: `main`에 push하면 GitHub Actions가 Nginx 이미지를 빌드해 Docker Hub에 올리고 EC2에서 교체합니다 ([`deploy.yml`](.github/workflows/deploy.yml), [`nginx.conf`](nginx.conf)).
 
-PR을 올릴 때는 어떤 기능을 구현했는지, 어떻게 테스트했는지 상세히 작성합니다.
+---
 
-### 2. (필수) API 환경 변수 설정
-프레임워크가 없으므로, API 서버 주소를 JavaScript 파일로 직접 관리합니다.
+## 📁 폴더 구조
 
-js/ 폴더 안에 api-config.js 파일을 새로 생성합니다.
-
-이 파일은 Git에 올라가지 않도록 .gitignore 파일에 다음 한 줄을 추가합니다.
-
-/js/api-config.js
-
-api-config.js 파일에 아래 내용을 복사하고, 로컬 백엔드 서버 주소를 입력합니다.
-
-#### js/api-config.js
-
-```JavaScript
-
-// 이 파일은 .gitignore에 등록되어야 합니다.
-const API_BASE_URL = "http://localhost:8080";
-모든 HTML 파일(index.html 등)의 <head> 태그 안에서, 메인 app.js 스크립트보다 먼저 이 config 파일을 불러옵니다.
-```
-
-#### index.html
-
-```HTML
-
-<head>
-  <script src="/js/api-config.js"></script>
-  <script src="/js/app.js" defer></script>
-
-</head>
-```
-
-### 3. 로컬 서버로 실행 (Live Server)
-로컬 HTML 파일은 fetch API 사용 시 CORS 오류가 발생할 수 있으므로, 반드시 로컬 서버로 실행해야 합니다.
-
-VS Code 확장 프로그램 사용 (권장):
-
-VS Code 마켓플레이스에서 'Live Server' 확장을 설치합니다.
-
-index.html 파일을 우클릭한 뒤 **[Open with Live Server]**를 선택합니다.
-
-브라우저에서 http://127.0.0.1:5500 (또는 유사한 주소)로 자동 실행됩니다.
-
-### 4. 🤝 협업 규칙 (Ground Rules)
-원활한 협업을 위해 다음 규칙을 준수합니다.
-
-#### 1. 브랜치 전략 (Git Flow)
-main: 릴리즈(배포)용 브랜치. 오직 develop 브랜치만 main으로 병합(merge)할 수 있습니다.
-
-develop: 개발의 중심이 되는 브랜치. 모든 기능 브랜치는 develop에서 시작합니다.
-
-feature/기능명: 기능 개발을 위한 브랜치.
-
-feature/login (로그인 기능)
-
-feature/plant-registration (식물 등록 기능)
-
-feature/journal (성장일지 기능)
-
-hotfix/이슈명: 배포 후 발생한 긴급 버그 수정 브랜치.
-
-#### 2. 커밋 메시지 (Commit Convention)
-커밋 메시지는 어떤 작업을 했는지 명확하게 알 수 있도록 **태그(Tag)**를 사용하여 작성합니다.
-
-feat: 새로운 기능 추가 (e.g., feat: Add login page)
-
-fix: 버그 수정 (e.g., fix: Correct login API typo)
-
-docs: 문서 수정 (e.g., README.md 수정)
-
-style: 코드 스타일 수정 (세미콜론, 들여쓰기 등)
-
-refactor: 코드 리팩토링 (기능 변경 없는 내부 구조 개선)
-
-chore: 기타 작업 (e.g., .gitignore 수정)
-
-예시:
-
-```Bash
-
-git commit -m "feat: 로그인 페이지 UI 및 API 연동 기능 구현"
-```
-#### 3. Pull Request (PR) 및 코드 리뷰
-기능 개발(feature/*)이 완료되면, develop 브랜치로 **Pull Request(PR)**를 생성합니다.
-
-팀원 최소 1명 이상의 **Approve(승인)**를 받아야만 develop 브랜치로 병합(Merge)할 수 있습니다.
-
-PR을 올릴 때는 어떤 기능을 구현했는지, 어떻게 테스트했는지 상세히 작성합니다.
-
-#### 4. 프로젝트 디렉토리 구조
 ```
 /
-├── app/
-│   ├── calendar/
-│   │   ├── calendar.css
-│   │   └── calendar.html
-│   ├── diagnosis/
-│   │   ├── diagnosis_api.js
-│   │   ├── diagnosis.css
-│   │   └── diagnosis.html
-│   ├── dictionary/
-│   │   ├── dictionary.css
-│   │   └── dictionary.html
-│   ├── main/
-│   │   ├── main.css
-│   │   └── main.html
-│   ├── myplant_detail/
-│   │   ├── myplant_detail.css
-│   │   └── myplant_detail.html
-│   ├── plant/
-│   │   └── plant_api.js
-│   ├── recommend/
-│   │   ├── recommend.css
-│   │   └── recommend.html
-│   └── register/
-│       ├── register.js
-│       ├── registerglobal.css
-│       ├── register1/
-│       │   ├── register1.css
-│       │   └── register1.html
-│       ├── register2/
-│       │   ├── register2.css
-│       │   └── register2.html
-│       └── register3/
-│           ├── register3.css
-│           └── register3.html
+├── index.html            # 로그인
+├── callback.html         # OAuth 콜백 (토큰 저장)
+├── app/                  # 화면별 폴더 (html + css + js)
+│   ├── main/  register/  diagnosis/  myplant/  calendar/  alarm/
+│   └── recommend/  dictionary/  plant_detail/  nearby/  profile/
 ├── assets/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       ├── auth.js
-│       └── core_api.js
-├── callback.html
-├── index.html
-└── README.md
+│   ├── css/              # 공통 스타일
+│   ├── js/               # auth.js, config.js, core_api.js
+│   └── images/
+├── nginx.conf            # 운영용 (HTTPS + API 프록시)
+├── nginx-dev.conf        # 개발용
+└── Dockerfile            # nginx:alpine 기반
 ```
+
+---
+
+## 🚀 로컬 실행
+
+1. [api-server](https://github.com/Project-Leafy/api-server)를 먼저 `localhost:8080`에서 실행합니다.
+2. `assets/js/config.js`에서 로컬 주소를 사용하도록 바꿉니다.
+   ```js
+   export const BACKEND_URL = 'http://localhost:8080';
+   ```
+3. 저장소 루트에서 정적 서버를 띄웁니다. (경로가 `/app/...` 절대 경로라 루트에서 서빙해야 합니다.)
+   ```bash
+   python3 -m http.server 5500
+   ```
+   또는 VS Code **Live Server**로 `index.html`을 엽니다.
+4. 브라우저에서 http://localhost:5500 접속
+
+---
+
+## 🤝 협업 규칙
+
+- **브랜치:** `main`(배포) ← 기능 브랜치(`feat/…`, `fix/…`)에서 PR, 1명 이상 승인 후 병합
+- **커밋:** `feat` · `fix` · `docs` · `style` · `refactor` · `chore` 접두사 사용 (예: `feat: 로그인 페이지 UI 및 API 연동`)
